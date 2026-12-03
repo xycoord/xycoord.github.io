@@ -1,5 +1,9 @@
-# Use a standard, pre-built image with Ruby and Git
-FROM mcr.microsoft.com/devcontainers/ruby:1-3.2-bullseye
+FROM ruby:3.2-slim
 
-# Install Jekyll and Bundler directly
-RUN gem install jekyll bundler
+RUN apt-get update -qq \
+    && apt-get install -y --no-install-recommends build-essential git libssl-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN gem install --no-document github-pages webrick bundler
+
+WORKDIR /srv/jekyll

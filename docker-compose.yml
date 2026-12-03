@@ -1,0 +1,14 @@
+services:
+  site:
+    build:
+      context: .
+      dockerfile: .devcontainer/Dockerfile
+    ports:
+      - "4000:4000"
+      - "35729:35729"
+    volumes:
+      - .:/srv/jekyll
+    working_dir: /srv/jekyll
+    environment:
+      - RUBYOPT=-rgithub-pages
+    command: jekyll serve --host 0.0.0.0 --livereload --destination /tmp/_site

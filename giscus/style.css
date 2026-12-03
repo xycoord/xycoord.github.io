@@ -4,8 +4,8 @@
 
 :root {
   /* Fonts - matching your site's typography */
-  --font-family-default: "Libre Baskerville", serif;
-  --font-family-sans: "Outfit", sans-serif;
+  --font-family-default: "Albert Sans", sans-serif;
+  --font-family-sans: "Albert Sans", sans-serif;
   --font-family-monospace: "Google Sans Code", monospace;
   
   /* Colors - mapping your SCSS variables to Giscus properties */
@@ -92,7 +92,7 @@
 
 /* Typography - specific font assignments only */
 
-/* Comment content and preview use Libre Baskerville */
+/* Comment content and preview use Albert Sans */
 .gsc-comment-content,
 .gsc-reply-content,
 .gsc-comment-box-preview {
@@ -104,6 +104,7 @@
 /* Comment writing textarea uses Google Sans Code */
 .gsc-comment-box-textarea {
   font-family: var(--font-family-monospace);
+  font-weight: 350;
   font-size: 1rem; /* Keep standard size for writing */
 }
 

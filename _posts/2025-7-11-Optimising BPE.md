@@ -191,7 +191,7 @@ During each merge there are up to 5 pairs to consider: 3 that disappear and 2 th
 
 $\dots, a,b,c,d,\dots$
 
-and the merge is: $(b,c)\rarr e$,
+and the merge is: $(b,c)\rightarrow e$,
 
 $(a,b),(b,c),(c,d)$  decrease by `copies`
 
