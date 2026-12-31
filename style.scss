@@ -18,11 +18,9 @@ html {
 }
 
 body {
-	background: $white;
-  font: 1.125rem/1.5 $body-font;
+  font: 430 1.125rem/1.5 $body-font;
   color: $darkGray;
-  font-size-adjust: 0.5;
-  margin-bottom: 4rem;
+  margin-bottom: 7rem;
 }
 
 .container {
@@ -35,7 +33,8 @@ body {
 h1, h2, h3, h4, h5, h6 {
   font-family: $heading-font;
   color: $darkerGray;
-  font-weight: bold;
+  font-weight: 750;
+  letter-spacing: -0.012em;
 
   line-height: 1.7;
   margin: 0.75em 0 0.4em;
@@ -54,9 +53,18 @@ h1 {
 }
 
 .post-title {
-  font-size: 2.5rem;
-  line-height: 1.4;
-  margin-top:1.5rem
+  font-size: 4rem;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+  color: $accent;
+  margin: 3.2rem 0 1.8rem;
+
+  @media (max-width: 900px) {
+    font-size: 2.7rem;
+    margin-top: 2rem;
+  }
 }
 
 h2 {
@@ -81,11 +89,21 @@ p {
 }
 
 a {
-  color: $accent;
-  text-decoration: none;
-	cursor: pointer;
+  color: $darkGray;
+  text-decoration: underline;
+  text-decoration-color: $accent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
   &:hover, &:active {
-    color: $accent;
+    color: $accentText;
+  }
+}
+
+h1 a, h2 a, nav a {
+  text-decoration-color: transparent;
+  &:hover {
+    text-decoration-color: $accent;
   }
 }
 
@@ -175,11 +193,11 @@ th {
 // Specify the color of the selection
 ::-moz-selection {
   color: $black;
-  background: $lightGray;
+  background: $midLightGray;
 }
 ::selection {
   color: $black;
-  background: $lightGray;
+  background: $midLightGray;
 }
 
 // Nicolas Gallagher's micro clearfix hack
@@ -211,7 +229,6 @@ th {
   align-items: center;
   gap: 1rem;
   padding: 1rem 0;
-  border-bottom: 1px solid $lightGray;
 
   @include mobile {
     flex-direction: column;
@@ -221,12 +238,8 @@ th {
 }
 
 .site-avatar {
-  flex-shrink: 0;
-  width: clamp(3.5rem, 8vw, 4.375rem);
-  height: clamp(3.5rem, 8vw, 4.375rem);
-
   img {
-    border-radius: 50%;
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -243,7 +256,6 @@ th {
   color: $darkGray;
   cursor: pointer;
   font-family: $heading-font;
-  font-weight: 600;
   font-size: 1.75rem;
   line-height: 1.2;
 }
@@ -251,7 +263,7 @@ th {
 .site-description {
   font-family: $heading-font;
   margin: 0.25rem 0 0 0;
-  color: $gray;
+  color: $darkGray;
   font-size: 1rem;
   line-height: 1.5;
 
@@ -275,17 +287,8 @@ nav {
 
   a {
     color: $darkGray;
-    font-weight: 400;
-    letter-spacing: 0.0625rem;
-    transition: color 0.2s ease;
-    
-    &:hover {
-      color: $accent;
-    }
-    
-    @include mobile {
-      color: $accent;
-    }
+    font-weight: 600;
+    transition: color 0.2s ease, text-decoration-color 0.2s ease;
   }
 
 }
@@ -295,13 +298,20 @@ nav {
 //
 
 .posts > .post {
-  padding-bottom: 2em;
-  border-bottom: 1px solid $lightGray;
-}
+  margin-bottom: 4rem;
 
-.posts > .post:last-child {
-  padding-bottom: 1em;
-  border-bottom: none;
+  > h2 {
+    margin-top: 0;
+    font-size: 2.3rem;
+    font-weight: 850;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+
+    @media (max-width: 900px) {
+      font-size: 1.8rem;
+    }
+  }
 }
 
 .post {
@@ -318,13 +328,35 @@ nav {
 
   .read-more {
     font-family: $heading-font;
-    font-weight: 400;
+    font-weight: 600;
+    display: inline-block;
   }
-  .entry {
-    a {
-      color: inherit;
-      text-decoration: underline;
-    }
+}
+
+.entry {
+  overflow-wrap: break-word;
+
+  h1 {
+    margin-top: 2.6rem;
+    font-size: 2.05rem;
+    font-weight: 850;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+  }
+
+  h2 {
+    font-size: 1.45rem;
+    font-weight: 800;
+  }
+
+  img {
+    mix-blend-mode: multiply;
+  }
+
+  // Long equations scroll on their own instead of widening the page
+  mjx-container[display="true"] {
+    overflow-x: auto;
+    overflow-y: hidden;
   }
 }
 
@@ -343,36 +375,21 @@ footer i {
   font-size: 1.5rem;
   margin: 0 0.625rem;
 }
-nav i {
-  color: $darkGray;
-  font-size: 1.5rem;
-}
-
-.home-masthead {
-  margin-top: 2rem;
-  @include mobile {
-    margin-top: 1rem;
-  }
-}
-
-
-
 .home-content {
-  border-bottom: 1px solid $lightGray;
-  padding-block: 0.5rem;
+  padding-top: 2.2rem;
+  padding-bottom: 0.5rem;
   margin-bottom: 3rem;
+  font-size: 1.25rem;
+  font-weight: 450;
+
+  @media (max-width: 900px) {
+    font-size: 1.125rem;
+  }
 
   a.special-link {
     font-family: $heading-font;
     font-weight: 600;
   }
-  a:not(.special-link) {
-      font-family: $body-font;
-      color: $darkGray;
-      &:hover {
-        color: $accent;
-      }
-    }
   td {
     border: none;
     padding: 0.5rem 0.75rem;
@@ -386,23 +403,11 @@ nav i {
   }
 }
 
-@keyframes fade-in {
-  from {opacity: 0;}
-  to {opacity: 1;}
-}
-
-.posts {
-  animation: fade-in linear;
-  animation-timeline: view();
-  animation-range-start: entry 0%; 
-  animation-range-end: entry 50%;
-}
-
 a.footnote {
   color: inherit;
   text-decoration: none !important;
   &:hover {
-    color: $accent;
+    color: $accentText;
   }
 }
 
@@ -432,4 +437,5 @@ img + em {
 
 // Settled on moving the import of syntax highlighting to the bottom of the CSS
 // ... Otherwise it really bloats up the top of the CSS file and makes it difficult to find the start
+@import "print";
 @import "highlights";

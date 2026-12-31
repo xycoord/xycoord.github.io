@@ -1,0 +1,159 @@
+//
+// INK ON PAPER
+// Two inks on off-white paper. The text effects are SVG filters in _includes/print-filters.html
+//
+
+html {
+  background: $white;
+}
+
+// Only the home page has the paper grain, articles stay plain for reading
+html:has(.home-masthead) {
+  background: $white url("/images/site/paper.webp") 0 0 / 512px 512px;
+}
+
+html, body {
+  overflow-x: clip;
+}
+
+// Text effects
+
+.post-title,
+.posts > .post > h2,
+.entry > :is(h1, h2, h3),
+.page > h1,
+#main > :is(h1, h2, h3),
+.site-name,
+.home-masthead .site-description {
+  filter: url(#ink-heading);
+}
+
+// Leaves out images, code, tables and plots, which would lose detail or scroll badly
+.entry > :is(p, ul, ol, blockquote):not(:has(img, mjx-container[display="true"])),
+.home-content > *,
+.read-more,
+.date,
+nav {
+  filter: url(#ink-text);
+}
+
+@media (min-width: 901px) {
+  .home-content > *,
+  .posts .entry > :is(p, ul, ol, blockquote):not(:has(img, mjx-container[display="true"])),
+  .posts .read-more,
+  .home-masthead nav {
+    filter: url(#ink-text-rough);
+  }
+}
+
+.home-masthead .site-name {
+  filter: url(#ink-poster);
+}
+
+@media print, (forced-colors: active) {
+  #main *, .wrapper-masthead * {
+    filter: none !important;
+  }
+}
+
+// Home page header: the photo bleeds off the top, with the name beside it
+
+.home-masthead {
+  // 1rem on wide screens, shrinking so the name and photo keep fitting side by side
+  --u: min(1rem, 100vw / 79);
+
+  .container {
+    max-width: 68rem;
+  }
+
+  .masthead {
+    display: block;
+    position: relative;
+    height: calc(36 * var(--u));
+    padding: 0;
+  }
+
+  .site-avatar {
+    display: block;
+    position: absolute;
+    top: 0;
+    // Flush with the right edge of the window
+    right: calc((100vw - min(100vw, 68rem)) / -2 - 1rem);
+    width: calc(36 * var(--u));
+    height: calc(36 * var(--u));
+    mix-blend-mode: multiply;
+
+    @media (min-width: 1400px) {
+      right: -7rem;
+    }
+  }
+
+  nav {
+    position: absolute;
+    left: 0;
+    top: 2.2rem;
+  }
+
+  .site-info {
+    position: absolute;
+    left: 0;
+    bottom: 2.2rem;
+    mix-blend-mode: multiply;
+  }
+
+  .site-name {
+    width: min-content;
+    margin-left: -0.05em;
+    font-size: calc(8.9 * var(--u));
+    font-weight: 900;
+    line-height: 0.82;
+    letter-spacing: -0.05em;
+
+    a {
+      color: $accent;
+    }
+  }
+
+  .site-description {
+    margin-top: 1.5rem;
+    font-size: 1.4rem;
+    font-weight: 650;
+    color: $darkGray;
+  }
+
+  // Phones and tablets: the name moves below the photo
+  @media (max-width: 900px) {
+    --photo: min(22rem, 100vw);
+
+    .masthead {
+      height: calc(var(--photo) + 15rem);
+      text-align: left;
+    }
+
+    .site-avatar {
+      width: var(--photo);
+      height: var(--photo);
+    }
+
+    .site-info {
+      left: 1rem;
+      bottom: 3.4rem;
+    }
+
+    .site-name {
+      font-size: min(4.9rem, 22vw);
+    }
+
+    .site-description {
+      margin-top: 1rem;
+      font-size: 1.1rem;
+    }
+
+    nav {
+      top: auto;
+      left: 1rem;
+      bottom: 0;
+      gap: 1.2rem;
+    }
+  }
+}
