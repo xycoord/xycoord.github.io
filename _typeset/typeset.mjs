@@ -35,14 +35,20 @@ const typeset = async (source, glyphs) => {
   return `<span class="equation" data-source="${encode(source)}">${html}</span>`;
 };
 
-const get = async path => (await fetch(site + path)).text();
+const get = async path => {
+  const response = await fetch(site + path);
+  if (!response.ok) throw new Error(`${path} didn't load (${response.status}). Is the site still building?`);
+  return response.text();
+};
 const home = await get('/');
 const posts = [...home.matchAll(/<h2><a href="([^"]+)"/g)].map(match => match[1]);
 await mkdir(new URL('_data/equations/', root), { recursive: true });
 
 for (const post of posts) {
   const page = await get(post);
-  const article = page.slice(page.indexOf('<div class="entry">'), page.indexOf('<div class="date">'))
+  const [start, end] = [page.indexOf('<div class="entry">'), page.indexOf('<div class="date">')];
+  if (start < 0 || end < start) throw new Error(`${post} is incomplete. Is the site still building?`);
+  const article = page.slice(start, end)
     // Back to the source of equations that are already typeset
     .replace(/<span class="equation" data-source="([^"]*)">[^]*?<\/mjx-container><\/span>/g, (_, source) => source.replace(/&quot;/g, '"').replace(/&#36;/g, '$').replace(/&#92;/g, '\\'));
   const code = /<(pre|code|script|style)\b[^]*?<\/\1>/g;
