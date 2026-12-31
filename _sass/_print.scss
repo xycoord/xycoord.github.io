@@ -43,7 +43,7 @@ html, body {
 .entry > :is(p, ul, ol, blockquote):not(:has(img, mjx-container[display="true"])),
 // Lists with equations in: just their paragraphs
 .entry > :is(ul, ol):has(mjx-container[display="true"]) > li > p:not(:has(mjx-container[display="true"])),
-.entry > table,
+.table-scroll > table,
 .entry > hr,
 .footnotes > ol,
 mjx-container[display="true"] > :is(mjx-math, svg),

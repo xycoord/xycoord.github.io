@@ -143,8 +143,13 @@ img {
 
 // Tables
 
-table {
+// Lets tables that are too wide for the page scroll sideways. Added in _layouts/post.html
+.table-scroll {
   margin: 1rem 0;
+  overflow-x: auto;
+}
+
+table {
   border-collapse: collapse;
   font-size: inherit;
 }
@@ -188,8 +193,6 @@ hr {
 @include mobile {
   table {
     font-size: 0.875rem; // Slightly smaller on mobile
-    display: block; // Lets tables that are still too wide scroll sideways
-    overflow-x: auto;
   }
   
   th, td {

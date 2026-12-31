@@ -8,6 +8,7 @@ layout: default
   <div class="entry">
     {% comment %} Marks footnote numbers that directly follow another, so they get a comma between them {% endcomment %}
     {% assign body = content | replace: '</sup><sup id="fnref', '</sup><sup class="next-footnote" id="fnref' %}
+    {% assign body = body | replace: '<table>', '<div class="table-scroll"><table>' | replace: '</table>', '</table></div>' %}
     {% comment %} Fills in equations typeset ahead of time by _typeset/typeset.mjs {% endcomment %}
     {% assign key = page.url | remove: '/' %}
     {% assign maths = site.data.equations[key] %}
