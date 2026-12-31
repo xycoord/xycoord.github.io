@@ -374,8 +374,9 @@ nav {
     mix-blend-mode: multiply;
   }
 
-  // Long equations scroll on their own instead of widening the page
+  // Long equations spill evenly into both margins, and scroll once there's no margin left
   mjx-container[display="true"] {
+    margin-inline: calc(-1 * clamp(0px, (100vw - 46.25rem) / 2, 10rem)) !important; // over MathJax's own styles
     overflow-x: auto;
     overflow-y: hidden;
   }
@@ -463,3 +464,4 @@ img + em {
 @import "masthead-scroll";
 @import "links";
 @import "highlights";
+@import "scrollbars";
