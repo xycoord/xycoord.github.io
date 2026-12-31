@@ -64,19 +64,19 @@
   --color-social-reaction-border: rgba(255, 104, 36, 0.4);
   
   /* Success/danger colors */
-  --color-success-fg: #28a745;
-  --color-danger-fg: #dc3545;
-  --color-attention-fg: #ffc107;
+  --color-success-fg: #213470;
+  --color-danger-fg: #b8410a;
+  --color-attention-fg: #b8410a;
   
   /* Background for success/danger/attention */
-  --color-success-subtle: rgba(40, 167, 69, 0.1);
-  --color-danger-subtle: rgba(220, 53, 69, 0.1);
-  --color-attention-subtle: rgba(255, 193, 7, 0.1);
+  --color-success-subtle: rgba(33, 52, 112, 0.1);
+  --color-danger-subtle: rgba(255, 104, 36, 0.1);
+  --color-attention-subtle: rgba(255, 104, 36, 0.1);
   
   /* Muted versions */
-  --color-success-muted: rgba(40, 167, 69, 0.4);
-  --color-danger-muted: rgba(220, 53, 69, 0.4);
-  --color-attention-muted: rgba(255, 193, 7, 0.4);
+  --color-success-muted: rgba(33, 52, 112, 0.4);
+  --color-danger-muted: rgba(255, 104, 36, 0.4);
+  --color-attention-muted: rgba(255, 104, 36, 0.4);
   
   /* Code background - matching your highlights */
   --color-neutral-muted: #e9eaec;

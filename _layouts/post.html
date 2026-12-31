@@ -6,7 +6,8 @@ layout: default
   <h1 class="post-title">{{ page.title }}</h1>
 
   <div class="entry">
-    {{ content }}
+    {% comment %} Marks footnote numbers that directly follow another, so they get a comma between them {% endcomment %}
+    {{ content | replace: '</sup><sup id="fnref', '</sup><sup class="next-footnote" id="fnref' }}
   </div>
 
   <div class="date">

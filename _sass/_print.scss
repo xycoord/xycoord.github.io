@@ -20,7 +20,6 @@ html, body {
 
 .posts > .post > h2,
 .entry > :is(h1, h2, h3),
-.page > h1,
 #main > :is(h1, h2, h3),
 .site-name,
 .home-masthead .site-description {
@@ -29,6 +28,13 @@ html, body {
 
 // Leaves out images, code, tables and plots, which would lose detail or scroll badly
 .entry > :is(p, ul, ol, blockquote):not(:has(img, mjx-container[display="true"])),
+// Lists with equations in: just their paragraphs
+.entry > :is(ul, ol):has(mjx-container[display="true"]) > li > p:not(:has(mjx-container[display="true"])),
+.entry > table,
+.entry > hr,
+.footnotes > ol,
+mjx-container[display="true"] > mjx-math,
+#main > :is(p, ul, ol),
 .home-content > *,
 .read-more,
 .date,
@@ -47,11 +53,15 @@ nav {
 
 // Poster text: the name on the home page and the article titles
 .home-masthead .site-name,
-.post-title {
+.post-title,
+.page > h1,
+#main > h1:first-child {
   filter: url(#ink-poster);
 }
 
-.post-title {
+.post-title,
+.page > h1,
+#main > h1:first-child {
   mix-blend-mode: multiply;
 }
 
@@ -143,10 +153,6 @@ nav {
     .site-info {
       left: 1rem;
       bottom: 3.4rem;
-    }
-
-    .site-name {
-      font-size: min(4.9rem, 22vw);
     }
 
     .site-description {
