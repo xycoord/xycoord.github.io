@@ -18,7 +18,6 @@ html, body {
 
 // Text effects
 
-.post-title,
 .posts > .post > h2,
 .entry > :is(h1, h2, h3),
 .page > h1,
@@ -46,8 +45,14 @@ nav {
   }
 }
 
-.home-masthead .site-name {
+// Poster text: the name on the home page and the article titles
+.home-masthead .site-name,
+.post-title {
   filter: url(#ink-poster);
+}
+
+.post-title {
+  mix-blend-mode: multiply;
 }
 
 @media print, (forced-colors: active) {

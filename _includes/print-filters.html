@@ -30,7 +30,7 @@
     <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -6 0 0 0 5.05" result="specks"/>
     <feComposite in="ink" in2="specks" operator="in"/>
   </filter>
-  <!-- The name on the home page: the ink also thins out in patches, through a fine grain -->
+  <!-- Poster text (the name on the home page and article titles): the ink also thins out in patches, through a fine grain -->
   <filter id="ink-poster" x="-2%" y="-10%" width="104%" height="120%" color-interpolation-filters="sRGB">
     <feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="2" result="rough"/>
     <feDisplacementMap in="SourceGraphic" in2="rough" scale="1.1" xChannelSelector="R" yChannelSelector="G"/>
