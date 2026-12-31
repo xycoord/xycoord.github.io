@@ -8,6 +8,7 @@ html {
 
 // Wide code and equations: a printed rule, with a heavier length of ink to drag
 .highlight pre,
+.table-scroll,
 mjx-container[display="true"] {
   // Otherwise the page's colours are inherited, which turns off the styles below
   scrollbar-color: auto;

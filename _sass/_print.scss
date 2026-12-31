@@ -43,12 +43,12 @@ html, body {
 .entry > :is(p, ul, ol, blockquote):not(:has(img, mjx-container[display="true"])),
 // Lists with equations in: just their paragraphs
 .entry > :is(ul, ol):has(mjx-container[display="true"]) > li > p:not(:has(mjx-container[display="true"])),
-.table-scroll > table,
+:is(.entry, .home-content) > .table-scroll > table,
 .entry > hr,
 .footnotes > ol,
 mjx-container[display="true"] > :is(mjx-math, svg),
 #main > :is(p, ul, ol),
-.home-content > *,
+.home-content > :not(.table-scroll),
 .read-more,
 .date,
 nav {
@@ -56,7 +56,8 @@ nav {
 }
 
 @media (min-width: 901px) {
-  .home-content > *,
+  .home-content > :not(.table-scroll),
+  .home-content > .table-scroll > table,
   .posts .entry > :is(p, ul, ol, blockquote):not(:has(img, mjx-container[display="true"])),
   .posts .read-more,
   .home-masthead nav {
