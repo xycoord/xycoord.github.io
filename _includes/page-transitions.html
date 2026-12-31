@@ -13,17 +13,20 @@
       undo.push(() => element.style.setProperty(property, before));
     };
 
-    // The article shared with the page at `path`: its introduction on the home page, or the article itself
-    const sharedArticle = path => {
+    // The article shared with the page at `url`: its introduction on the home page, or the article itself.
+    // Some versions of Safari can't say which page that is, so only the name and links carry over there
+    const sharedArticle = url => {
+      if (!url) return null;
+      const path = new URL(url).pathname;
       if (document.querySelector('.posts')) {
         return [...document.querySelectorAll('.posts > .post')].find(post => tidy(post.querySelector('h2 a').pathname) === tidy(path));
       }
       return path === '/' ? document.querySelector('.post:has(> .post-title)') : null;
     };
 
-    const sharedParts = path => {
+    const sharedParts = url => {
       const parts = { name: document.querySelector('.site-name'), nav: document.querySelector('.masthead nav') };
-      const article = sharedArticle(path);
+      const article = sharedArticle(url);
       if (article) {
         parts.title = article.querySelector('.post-title, h2');
         [...article.querySelectorAll(':scope > .entry > p')].slice(0, 6).forEach((paragraph, i) => { parts[`opening-${i}`] = paragraph; });
@@ -37,9 +40,9 @@
     };
 
     // Marks what is on screen, or only the parts in `wanted`, and returns their names
-    const markParts = (path, wanted) => {
+    const markParts = (url, wanted) => {
       const headerBottom = document.querySelector('.home-masthead')?.getBoundingClientRect().bottom ?? 0;
-      return Object.entries(sharedParts(path)).filter(([name, element]) => {
+      return Object.entries(sharedParts(url)).filter(([name, element]) => {
         if (!element || wanted && !wanted.includes(name)) return false;
         if (name !== 'name' && name !== 'nav') {
           const { top, bottom } = element.getBoundingClientRect();
@@ -94,7 +97,7 @@
 
     addEventListener('pageswap', event => {
       if (!event.viewTransition) return;
-      const marked = markParts(new URL(event.activation.entry.url).pathname);
+      const marked = markParts(event.activation?.entry.url);
       sessionStorage.setItem('carried', JSON.stringify(marked));
       setStyle(document.documentElement, 'view-transition-name', 'old-page');
       event.viewTransition.finished.finally(restore);
@@ -103,7 +106,7 @@
     addEventListener('pagereveal', event => {
       restore();
       if (!event.viewTransition) return;
-      markParts(new URL(navigation.activation.from.url).pathname, JSON.parse(sessionStorage.getItem('carried') ?? '[]'));
+      markParts(window.navigation?.activation?.from?.url, JSON.parse(sessionStorage.getItem('carried') ?? '[]'));
       document.querySelectorAll(':is(.word, p)[style*="view-transition-name"]').forEach(settleInk);
       setStyle(document.querySelector('.blank-sheet'), 'view-transition-name', 'blank-sheet');
       // The home page header only gets to its scrolled position after the first frame
@@ -113,7 +116,7 @@
     });
   }
 </script>
-<!-- Gets a page ready, equations included, when the pointer reaches its link. Chrome and Edge only -->
+<!-- Gets a page ready, equations included, when the pointer rests on its link. Chrome and Edge only -->
 <script type="speculationrules">
-  { "prerender": [{ "where": { "href_matches": "/*" }, "eagerness": "eager" }] }
+  { "prerender": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }] }
 </script>

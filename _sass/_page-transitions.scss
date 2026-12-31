@@ -66,6 +66,12 @@
   display: none;
 }
 
+// Unless the new page has scrolled past it, when it fades with the rest of the old page
+::view-transition-old(.same-ink):only-child {
+  display: block;
+  animation: ink-out 0.15s linear both;
+}
+
 ::view-transition-new(.same-ink) {
   animation: none;
 }
