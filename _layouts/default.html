@@ -47,7 +47,7 @@
 
     <div id="main" role="main" class="container">
       {% comment %} Lets tables that are too wide for the page scroll sideways {% endcomment %}
-      {{ content | replace: '<table', '<div class="table-scroll"><table' | replace: '</table>', '</table></div>' }}
+      {{ content | replace: '<table', '<div class=table-scroll><table' | replace: '</table>', '</table></div>' }}
     </div>
 
     <!-- <div class="wrapper-footer">

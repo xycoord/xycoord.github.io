@@ -1,6 +1,6 @@
 // Typesets the equations in every post ahead of time, so they're part of the page when it loads.
 // Run `npm run equations` in this folder after adding or changing equations, with the site
-// running on localhost:4000, then commit the changes in _data/equations.
+// running on localhost:4000 and finished rebuilding, then commit the changes in _data/equations.
 // Until then, new equations still work: the browser typesets them, a moment after the page appears.
 
 import { mkdir, rm, writeFile } from 'node:fs/promises';
@@ -38,7 +38,7 @@ const typeset = async (source, glyphs) => {
 const get = async path => {
   const response = await fetch(site + path);
   const page = await response.text();
-  if (!response.ok || !page.includes('</html>')) throw new Error(`${path} didn't load properly. Is the site still building?`);
+  if (!response.ok || !page.includes('</html>')) throw new Error(`${path} didn't load properly (status ${response.status}). Is the site still building?`);
   return page;
 };
 const home = await get('/');
@@ -47,7 +47,9 @@ await mkdir(new URL('_data/equations/', root), { recursive: true });
 
 for (const post of posts) {
   const page = await get(post);
-  const article = page.slice(page.indexOf('<div class="entry">'), page.indexOf('<div class="date">'))
+  const [start, end] = [page.indexOf('<div class="entry">'), page.indexOf('<div class="date">')];
+  if (start < 0 || end < start) throw new Error(`Can't find the article in ${post}. Has _layouts/post.html changed?`);
+  const article = page.slice(start, end)
     // Back to the source of equations that are already typeset
     .replace(/<span class="equation" data-source="([^"]*)">[^]*?<\/mjx-container><\/span>/g, (_, source) => source.replace(/&quot;/g, '"').replace(/&#36;/g, '$').replace(/&#92;/g, '\\'));
   const code = /<(pre|code|script|style)\b[^]*?<\/\1>/g;
