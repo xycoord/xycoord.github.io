@@ -188,6 +188,8 @@ hr {
 @include mobile {
   table {
     font-size: 0.875rem; // Slightly smaller on mobile
+    display: block; // Lets tables that are still too wide scroll sideways
+    overflow-x: auto;
   }
   
   th, td {
