@@ -7,6 +7,8 @@
 
 @import "reset";
 @import "variables";
+@import "fonts";
+@import "equations";
 // Syntax highlighting @import is at the bottom of this file
 
 /**************/
@@ -215,8 +217,8 @@ hr {
 }
 
 // Poster lines are set so tight that a background would cover the line above, so only the ink changes
-.site-name::selection,
-.post-title::selection,
+.site-name .word::selection,
+.post-title .word::selection,
 .page > h1::selection,
 #main > h1:first-child::selection {
   color: $ink;
@@ -469,5 +471,6 @@ img + em {
 @import "print";
 @import "masthead-scroll";
 @import "links";
+@import "page-transitions";
 @import "highlights";
 @import "scrollbars";

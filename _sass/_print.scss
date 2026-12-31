@@ -16,12 +16,25 @@ html, body {
   overflow-x: clip;
 }
 
+// Titles and the name are printed word by word, because that's how they move between pages.
+// Each box is exactly as tall as the type, so a word scales onto its other size.
+.word {
+  display: inline-block;
+  line-height: 1;
+  margin-block: calc((var(--leading) - 1) * 0.5em);
+}
+
+// These match the line heights in style.scss
+.site-name { --leading: 1.2; }
+.home-masthead .site-name { --leading: 0.82; }
+.post-title { --leading: 1; }
+.posts > .post > h2 { --leading: 1.08; }
+
 // Text effects
 
-.posts > .post > h2,
+.word,
 .entry > :is(h1, h2, h3),
 #main > :is(h1, h2, h3),
-.site-name,
 .home-masthead .site-description {
   filter: url(#ink-heading);
 }
@@ -33,7 +46,7 @@ html, body {
 .entry > table,
 .entry > hr,
 .footnotes > ol,
-mjx-container[display="true"] > mjx-math,
+mjx-container[display="true"] > :is(mjx-math, svg),
 #main > :is(p, ul, ol),
 .home-content > *,
 .read-more,
@@ -52,8 +65,8 @@ nav {
 }
 
 // Poster text: the name on the home page and the article titles
-.home-masthead .site-name,
-.post-title,
+.home-masthead .word,
+.post-title .word,
 .page > h1,
 #main > h1:first-child {
   filter: url(#ink-poster);

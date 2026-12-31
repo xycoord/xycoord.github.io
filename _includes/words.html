@@ -1,0 +1,1 @@
+{% comment %} Wraps each word, so it can be printed and moved between pages by itself {% endcomment %}{% assign words = include.text | split: ' ' %}{% for word in words %}<span class="word">{{ word }}</span>{% unless forloop.last %}{{ ' ' }}{% endunless %}{% endfor %}

@@ -1,0 +1,111 @@
+//
+// PAGE TRANSITIONS
+// Opening an article carries on from its introduction on the home page: the title and opening
+// paragraphs move into place and the rest is printed around them. _includes/page-transitions.html
+// picks out the parts that carry over. Browsers without support simply cut between pages.
+//
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+// Only opacity and transforms are animated, because the graphics chip can do those by itself.
+// Anything else redraws the page for every frame, which stutters on long articles.
+
+// Everything that doesn't carry over is stacked, from the bottom: the new page, a blank sheet that
+// slides down off it, so it seems to be printed from the top, and the old page, fading away
+
+::view-transition-group(root) {
+  z-index: 0;
+}
+
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: none;
+}
+
+.blank-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+::view-transition-group(blank-sheet) {
+  z-index: 1;
+  animation: none;
+}
+
+::view-transition-new(blank-sheet) {
+  // The soft edge starts above the screen
+  top: -35vh;
+  height: 135vh;
+  background: linear-gradient(transparent, $white 35vh);
+  animation: uncover-page 0.44s 0.07s cubic-bezier(0.3, 0.3, 0.5, 1) both;
+}
+
+::view-transition-group(old-page) {
+  z-index: 2;
+}
+
+::view-transition-old(old-page) {
+  mix-blend-mode: normal;
+  animation: ink-out 0.15s linear both;
+}
+
+// _includes/page-transitions.html sets the movement of these
+::view-transition-group(.carried) {
+  z-index: 3;
+}
+
+// The same text on both pages, so one copy is enough
+::view-transition-old(.same-ink) {
+  display: none;
+}
+
+::view-transition-new(.same-ink) {
+  animation: none;
+}
+
+// Titles and the name change ink: the new colour is printed over the old before that fades
+::view-transition-group(.new-ink) {
+  mix-blend-mode: multiply;
+}
+
+::view-transition-image-pair(.new-ink) {
+  isolation: auto;
+}
+
+::view-transition-old(.new-ink) {
+  mix-blend-mode: multiply;
+  animation: ink-out 0.16s 0.16s linear both;
+}
+
+::view-transition-new(.new-ink) {
+  mix-blend-mode: multiply;
+  animation: ink-in 0.16s 0.06s linear both;
+}
+
+@keyframes ink-out {
+  to { opacity: 0; }
+}
+
+@keyframes ink-in {
+  from { opacity: 0; }
+}
+
+@keyframes uncover-page {
+  to { transform: translateY(135vh); }
+}
+
+// Equations that still have to be typeset in the browser are blank until then
+.untypeset-equation {
+  transition: opacity 0.25s;
+
+  .typesetting & {
+    opacity: 0;
+  }
+}
