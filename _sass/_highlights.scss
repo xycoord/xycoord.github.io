@@ -17,6 +17,18 @@ code {
   background-color: $code-background;
   padding: 0.1rem 0.3rem;
   border-radius: 1px;
+
+  // Browsers leave padding out of the selection colour. Set in _includes/code-selection.html
+  &.selected {
+    background-color: $selection;
+    // Matches the height of the selection: the whole line, or just the letters in Firefox
+    padding-top: 0.2rem;
+    padding-bottom: 0.2rem;
+    @supports (-moz-appearance: none) {
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+  }
 }
 
 // Two-ink syntax highlighting: blue for code, weight for keywords, orange for values

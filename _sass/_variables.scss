@@ -18,6 +18,7 @@ $midLightGray: #c3c8d6;
 $lightGray: #e3e5ea;
 $code-background: #e9eaec;
 $white: #f5f5f1;       // paper
+$selection: mix($accent, $white, 35%); // solid, because the ink filters alter see-through colours
 
 // Font stacks
 $heading-font: "Albert Sans", sans-serif;

@@ -207,14 +207,20 @@ hr {
   color: $gray;
 }
 
-// Specify the color of the selection
-::-moz-selection {
-  color: $black;
-  background: rgba($accent, 0.3);
-}
+// Selected text. The colour has to be solid: the ink filters change the strength of see-through
+// colours, and they double up where lines overlap
 ::selection {
-  color: $black;
-  background: rgba($accent, 0.3);
+  color: $ink;
+  background: $selection;
+}
+
+// Poster lines are set so tight that a background would cover the line above, so only the ink changes
+.site-name::selection,
+.post-title::selection,
+.page > h1::selection,
+#main > h1:first-child::selection {
+  color: $ink;
+  background: transparent;
 }
 
 // Nicolas Gallagher's micro clearfix hack

@@ -1,0 +1,14 @@
+<!-- Extends the selection colour over the padding of inline code, which browsers leave unpainted -->
+<script>
+  {
+    const inlineCode = document.querySelectorAll('*:not(pre) > code');
+    if (inlineCode.length) {
+      document.addEventListener('selectionchange', () => {
+        const selection = getSelection();
+        for (const code of inlineCode) {
+          code.classList.toggle('selected', !selection.isCollapsed && selection.containsNode(code));
+        }
+      });
+    }
+  }
+</script>
