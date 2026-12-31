@@ -1,0 +1,122 @@
+<!-- Marks the parts of a page that carry over to the next one. The movement is in _sass/_page-transitions.scss -->
+<script>
+  {
+    const tidy = path => path.replace(/\/?$/, '/');
+    let undo = [];
+    const restore = () => {
+      undo.reverse().forEach(step => step());
+      undo = [];
+    };
+    const setStyle = (element, property, value) => {
+      const before = element.style.getPropertyValue(property);
+      element.style.setProperty(property, value);
+      undo.push(() => element.style.setProperty(property, before));
+    };
+
+    // The article shared with the page at `url`: its introduction on the home page, or the article itself.
+    // Some versions of Safari can't say which page that is, so only the name and links carry over there
+    const sharedArticle = url => {
+      if (!url) return null;
+      const path = new URL(url).pathname;
+      if (document.querySelector('.posts')) {
+        return [...document.querySelectorAll('.posts > .post')].find(post => tidy(post.querySelector('h2 a').pathname) === tidy(path));
+      }
+      return path === '/' ? document.querySelector('.post:has(> .post-title)') : null;
+    };
+
+    const sharedParts = url => {
+      const parts = { name: document.querySelector('.site-name'), nav: document.querySelector('.masthead nav') };
+      const article = sharedArticle(url);
+      if (article) {
+        parts.title = article.querySelector('.post-title, h2');
+        [...article.querySelectorAll(':scope > .entry > p')].slice(0, 6).forEach((paragraph, i) => { parts[`opening-${i}`] = paragraph; });
+      }
+      return parts;
+    };
+
+    const mark = (element, name, kind) => {
+      setStyle(element, 'view-transition-name', name);
+      setStyle(element, 'view-transition-class', `carried ${kind}`);
+    };
+
+    // Marks what is on screen, or only the parts in `wanted`, and returns their names
+    const markParts = (url, wanted) => {
+      const headerBottom = document.querySelector('.home-masthead')?.getBoundingClientRect().bottom ?? 0;
+      return Object.entries(sharedParts(url)).filter(([name, element]) => {
+        if (!element || wanted && !wanted.includes(name)) return false;
+        if (name !== 'name' && name !== 'nav') {
+          const { top, bottom } = element.getBoundingClientRect();
+          if (bottom <= 0 || top >= innerHeight || top < headerBottom - 1) return false;
+        }
+        if (name === 'name' || name === 'title') {
+          // Each word moves by itself, because the lines can break in different places
+          element.querySelectorAll('.word').forEach((word, i) => mark(word, `${name}-${i}`, 'new-ink'));
+        } else {
+          mark(element, name, 'same-ink');
+        }
+        return true;
+      }).map(([name]) => name);
+    };
+
+    // An effect on a moving element is worked out again for every frame. Moving it onto a wrapper inside
+    // looks the same, but is only worked out once.
+    const settleInk = element => {
+      const { filter } = getComputedStyle(element);
+      const wrapper = document.createElement('span');
+      wrapper.style.cssText = `display: block; filter: ${filter}`;
+      wrapper.append(...element.childNodes);
+      element.append(wrapper);
+      setStyle(element, 'filter', 'none');
+      undo.push(() => wrapper.replaceWith(...wrapper.childNodes));
+    };
+
+    // Browsers move things by changing their width and height, which redraws the page for every frame.
+    // This makes the same movement by scaling instead.
+    const moveByScaling = () => {
+      const root = document.documentElement;
+      for (const animation of document.getAnimations()) {
+        const { pseudoElement } = animation.effect;
+        if (!pseudoElement?.startsWith('::view-transition-group(')) continue;
+        const [start] = animation.effect.getKeyframes();
+        if (!start?.width) continue;
+        const { currentTime } = animation;
+        animation.cancel();
+        const end = getComputedStyle(root, pseudoElement);
+        const [width, height] = [parseFloat(end.width), parseFloat(end.height)];
+        // The browser's own transforms are about the middle of the box
+        const fit = ({ transform, width: w, height: h }) => {
+          const [x, y] = [parseFloat(w) / 2, parseFloat(h) / 2];
+          return `translate(${x}px, ${y}px) ${transform} translate(${-x}px, ${-y}px) scale(${2 * x / width}, ${2 * y / height})`;
+        };
+        root.animate(
+          { transform: [fit(start), fit(end)], transformOrigin: ['0 0', '0 0'] },
+          { pseudoElement, duration: 460, easing: 'cubic-bezier(0.4, 0, 0.15, 1)', fill: 'both' }
+        ).currentTime = currentTime;
+      }
+    };
+
+    addEventListener('pageswap', event => {
+      if (!event.viewTransition) return;
+      const marked = markParts(event.activation?.entry.url);
+      sessionStorage.setItem('carried', JSON.stringify(marked));
+      setStyle(document.documentElement, 'view-transition-name', 'old-page');
+      event.viewTransition.finished.finally(restore);
+    });
+
+    addEventListener('pagereveal', event => {
+      restore();
+      if (!event.viewTransition) return;
+      markParts(window.navigation?.activation?.from?.url, JSON.parse(sessionStorage.getItem('carried') ?? '[]'));
+      document.querySelectorAll(':is(.word, p)[style*="view-transition-name"]').forEach(settleInk);
+      setStyle(document.querySelector('.blank-sheet'), 'view-transition-name', 'blank-sheet');
+      // The home page header only gets to its scrolled position after the first frame
+      const nextFrame = () => new Promise(requestAnimationFrame);
+      event.viewTransition.ready.then(nextFrame).then(nextFrame).then(moveByScaling, () => {});
+      event.viewTransition.finished.finally(restore);
+    });
+  }
+</script>
+<!-- Gets a page ready, equations included, when the pointer rests on its link. Chrome and Edge only -->
+<script type="speculationrules">
+  { "prerender": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }] }
+</script>

@@ -1,0 +1,184 @@
+//
+// INK ON PAPER
+// Two inks on off-white paper. The text effects are SVG filters in _includes/print-filters.html
+//
+
+html {
+  background: $white;
+}
+
+// Only the home page has the paper grain, articles stay plain for reading
+html:has(.home-masthead) {
+  background: $white url("/images/site/paper.webp") 0 0 / 512px 512px;
+}
+
+html, body {
+  overflow-x: clip;
+}
+
+// Titles and the name are printed word by word, because that's how they move between pages.
+// Each box is exactly as tall as the type, so a word scales onto its other size.
+.word {
+  display: inline-block;
+  line-height: 1;
+  margin-block: calc((var(--leading) - 1) * 0.5em);
+}
+
+// These match the line heights in style.scss
+.site-name { --leading: 1.2; }
+.home-masthead .site-name { --leading: 0.82; }
+.post-title { --leading: 1; }
+.posts > .post > h2 { --leading: 1.08; }
+
+// Text effects
+
+.word,
+.entry > :is(h1, h2, h3),
+#main > :is(h1, h2, h3),
+.home-masthead .site-description {
+  filter: url(#ink-heading);
+}
+
+// Leaves out images, code, tables and plots, which would lose detail or scroll badly
+.entry > :is(p, ul, ol, blockquote):not(:has(img, mjx-container[display="true"])),
+// Lists with equations in: just their paragraphs
+.entry > :is(ul, ol):has(mjx-container[display="true"]) > li > p:not(:has(mjx-container[display="true"])),
+:is(.entry, .home-content) > .table-scroll > table,
+.entry > hr,
+.footnotes > ol,
+mjx-container[display="true"] > :is(mjx-math, svg),
+#main > :is(p, ul, ol),
+.home-content > :not(.table-scroll),
+.read-more,
+.date,
+nav {
+  filter: url(#ink-text);
+}
+
+@media (min-width: 901px) {
+  .home-content > :not(.table-scroll),
+  .home-content > .table-scroll > table,
+  .posts .entry > :is(p, ul, ol, blockquote):not(:has(img, mjx-container[display="true"])),
+  .posts .read-more,
+  .home-masthead nav {
+    filter: url(#ink-text-rough);
+  }
+}
+
+// Poster text: the name on the home page and the article titles
+.home-masthead .word,
+.post-title .word,
+.page > h1,
+#main > h1:first-child {
+  filter: url(#ink-poster);
+}
+
+.post-title,
+.page > h1,
+#main > h1:first-child {
+  mix-blend-mode: multiply;
+}
+
+@media print, (forced-colors: active) {
+  #main *, .wrapper-masthead * {
+    filter: none !important;
+  }
+}
+
+// Home page header: the photo bleeds off the top, with the name beside it
+
+.home-masthead {
+  // 1rem on wide screens, shrinking so the name and photo keep fitting side by side
+  --u: min(1rem, 100vw / 79);
+  // Also used by _masthead-scroll.scss
+  --height: calc(36 * var(--u));
+  --photo: calc(36 * var(--u));
+  --photo-right: calc((100vw - min(100vw, 68rem)) / -2 - clamp(0.5rem, 2vw, 1rem));
+  --name-size: calc(8.9 * var(--u));
+  --name-bottom: 5.8rem;
+
+  @media (min-width: 1400px) {
+    --photo-right: -7rem;
+  }
+
+  .container {
+    max-width: 68rem;
+  }
+
+  .masthead {
+    display: block;
+    position: relative;
+    height: var(--height);
+    padding: 0;
+  }
+
+  .site-avatar {
+    display: block;
+    position: absolute;
+    top: 0;
+    // Flush with the right edge of the window
+    right: var(--photo-right);
+    width: var(--photo);
+    height: var(--photo);
+    mix-blend-mode: multiply;
+  }
+
+  nav {
+    position: absolute;
+    left: 0;
+    top: 2.2rem;
+  }
+
+  .site-info {
+    position: absolute;
+    left: 0;
+    bottom: 2.2rem;
+    mix-blend-mode: multiply;
+  }
+
+  .site-name {
+    width: min-content;
+    margin-left: -0.05em;
+    font-size: var(--name-size);
+    font-weight: 900;
+    line-height: 0.82;
+    letter-spacing: -0.05em;
+    color: $accent;
+  }
+
+  .site-description {
+    margin-top: 1.5rem;
+    font-size: 1.4rem;
+    font-weight: 650;
+    color: $darkGray;
+  }
+
+  // Phones and tablets: the name moves below the photo
+  @media (max-width: 900px) {
+    --photo: min(22rem, 100vw);
+    --height: calc(var(--photo) + 15rem);
+    --name-size: min(4.9rem, 22vw);
+    --name-bottom: 6.05rem;
+
+    .masthead {
+      text-align: left;
+    }
+
+    .site-info {
+      left: 1rem;
+      bottom: 3.4rem;
+    }
+
+    .site-description {
+      margin-top: 1rem;
+      font-size: 1.1rem;
+    }
+
+    nav {
+      top: auto;
+      left: 1rem;
+      bottom: 0;
+      gap: 1.2rem;
+    }
+  }
+}

@@ -1,0 +1,66 @@
+<!-- Typesets equations that _typeset/typeset.mjs hasn't done yet. They stay blank until they're ready -->
+<script>
+  {
+    const showEquations = () => document.documentElement.classList.remove('typesetting');
+
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      output: {
+        font: 'mathjax-newcm'
+      }
+    };
+
+    const wrapEquations = () => {
+      const source = /(\$\$[^]+?\$\$|\\\[[^]+?\\\]|\\\([^]+?\\\)|(?<!\\)\$[^$]+\$)/;
+      const texts = document.createTreeWalker(document.getElementById('main'), NodeFilter.SHOW_TEXT);
+      const found = [];
+      while (texts.nextNode()) {
+        const text = texts.currentNode;
+        if (source.test(text.data) && !text.parentElement.closest('code, pre, script, style')) found.push(text);
+      }
+      for (const text of found) {
+        text.replaceWith(...text.data.split(source).map((piece, i) => {
+          if (i % 2 === 0) return piece;
+          const equation = document.createElement('span');
+          equation.className = 'untypeset-equation';
+          equation.textContent = piece;
+          return equation;
+        }));
+      }
+      return found.length > 0;
+    };
+
+    const load = () => {
+      const script = document.createElement('script');
+      script.id = 'MathJax-script';
+      script.src = 'https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js';
+      script.onerror = showEquations;
+      document.head.append(script);
+
+      // The typeset equations all go into the page together
+      new MutationObserver((changes, observer) => {
+        if (!document.querySelector('.untypeset-equation mjx-container')) return;
+        observer.disconnect();
+        showEquations();
+      }).observe(document.getElementById('main'), { childList: true, subtree: true });
+      // If anything goes wrong, source code is better than a gap
+      setTimeout(showEquations, 5000);
+    };
+
+    document.documentElement.classList.add('typesetting');
+    const parsed = new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve));
+    // Typesetting holds up everything else, so it waits for a page transition to finish,
+    // unless the page is being prepared in the background
+    const settled = document.prerendering || !('onpagereveal' in window) ? null : new Promise(resolve => {
+      addEventListener('pagereveal', event => resolve(event.viewTransition?.finished.catch(() => {})), { once: true });
+    });
+    parsed.then(() => {
+      if (wrapEquations()) Promise.resolve(settled).then(load);
+      else showEquations();
+    });
+  }
+</script>

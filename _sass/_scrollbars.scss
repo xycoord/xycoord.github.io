@@ -1,0 +1,40 @@
+//
+// SCROLLBARS
+//
+
+html {
+  scrollbar-color: $gray $white;
+}
+
+// Wide code, tables and equations: a printed rule, with a heavier length of ink to drag
+.highlight pre,
+.table-scroll,
+mjx-container[display="true"] {
+  // Otherwise the page's colours are inherited, which turns off the styles below
+  scrollbar-color: auto;
+
+  &::-webkit-scrollbar {
+    height: 14px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: linear-gradient($midLightGray, $midLightGray) 0 50% / 100% 1px no-repeat;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    // The see-through border leaves a 4px bar that is still easy to grab
+    border: solid transparent;
+    border-width: 5px 0;
+    background: $ink content-box;
+
+    &:hover, &:active {
+      background-color: $accent;
+    }
+  }
+
+  // Firefox can only change the colours and thickness
+  @supports (-moz-appearance: none) {
+    scrollbar-width: thin;
+    scrollbar-color: $ink transparent;
+  }
+}

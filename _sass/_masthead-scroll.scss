@@ -1,0 +1,197 @@
+//
+// HOME PAGE HEADER ON SCROLL
+// The poster shrinks into a navigation bar as the page scrolls. The header sticks once only its last
+// strip is showing, and the photo, name and links move down into that strip at the pace of the scroll.
+//
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  html:has(.home-masthead) {
+    scroll-padding-top: 5rem;
+  }
+
+  .home-masthead {
+    --bar: 4rem;
+    --distance: calc(var(--height) - var(--bar));
+    --small-name: 1.6rem;
+    // Hangs below the bar, in the empty margin beside the text
+    --small-photo: 6.5rem;
+    // tan(atan2(a, b)) divides one length by another
+    --photo-scale: tan(atan2(var(--small-photo), var(--photo)));
+    --name-scale: tan(atan2(var(--small-name), var(--name-size)));
+    // The two lines of the name are 1.64em tall
+    --name-drop: calc(var(--name-bottom) - (var(--bar) - 1.64 * var(--small-name)) / 2);
+    // The big name is set slightly to the left so its edge looks straight, the small one lines up with the rule
+    --name-across: calc(0.05 * (var(--name-size) - var(--small-name)));
+    --nav-left: 0rem;
+    --nav-gap: 2rem;
+    --nav-right: max(0px, var(--small-photo) + var(--nav-gap) + var(--photo-right));
+    --nav-across: calc(100cqw - 100% - var(--nav-left) - var(--nav-right));
+    --nav-drop: calc(var(--distance) + var(--bar) / 2 - 2.2rem - 50%);
+
+    @media (max-width: 900px) {
+      --nav-left: 1rem;
+      --nav-gap: 1rem;
+      --small-photo: var(--bar);
+      // Here the links start at the bottom of the header
+      --nav-drop: calc(50% - var(--bar) / 2);
+    }
+
+    @media (max-width: 480px) {
+      --small-name: 1.25rem;
+    }
+
+    // No room for the photo in the bar
+    @media (max-width: 370px) {
+      --small-photo: 0.01px;
+    }
+
+    position: sticky;
+    z-index: 10;
+    top: calc(-1 * var(--distance));
+    background: $white url("/images/site/paper.webp") 0 0 / 512px 512px;
+
+    .masthead {
+      container-type: inline-size;
+    }
+
+    // A printed rule under the finished bar, from the start of the name to the end of the links
+    .masthead::after {
+      content: "";
+      display: block;
+      position: absolute;
+      inset: auto var(--nav-right) -4px var(--nav-left);
+      height: 10px;
+      background: linear-gradient($ink, $ink) 0 50% / 100% 2px no-repeat;
+      filter: url(#ink-text);
+      transform-origin: 0 50%;
+      animation-name: bar-rule;
+    }
+
+    // The page fades out as it slides under the bar
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 100% 0 auto;
+      height: 1.5rem;
+      background: inherit;
+      -webkit-mask-image: linear-gradient(#000, transparent);
+      mask-image: linear-gradient(#000, transparent);
+      pointer-events: none;
+      animation-name: bar-fade;
+    }
+
+    // Its own paper, so the page doesn't show through where the photo hangs below the bar
+    .site-avatar {
+      z-index: 1;
+      mix-blend-mode: normal;
+      background: $white;
+
+      img { mix-blend-mode: multiply; }
+    }
+
+    .site-avatar {
+      transform-origin: 100% 0;
+      animation-name: bar-photo;
+    }
+
+    .site-name {
+      transform-origin: 0 100%;
+      animation-name: bar-name;
+    }
+
+    .site-description {
+      animation-name: bar-description;
+    }
+
+    nav {
+      animation-name: bar-nav;
+    }
+
+    @media (max-width: 900px) {
+      .site-avatar { animation-name: bar-photo-phone; }
+      .site-name { animation-name: bar-name-phone; }
+      nav { animation-name: bar-nav-phone; }
+    }
+
+    @media (max-width: 480px) {
+      nav { gap: 0.9rem; }
+    }
+
+    &::after, .masthead::after, .site-avatar, .site-name, .site-description, nav {
+      animation-duration: 1s;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      // Without scroll animations, a script sets --progress and this picks the matching frame
+      animation-play-state: paused;
+      animation-delay: calc(var(--progress, 0) * -1s);
+
+      @supports (animation-timeline: scroll()) {
+        animation-duration: auto;
+        animation-play-state: running;
+        animation-delay: 0s;
+        animation-timeline: scroll(root);
+        animation-range: 0 var(--distance);
+      }
+    }
+  }
+}
+
+@keyframes bar-photo {
+  to {
+    translate: 0 var(--distance);
+    scale: var(--photo-scale);
+  }
+}
+
+@keyframes bar-name {
+  to {
+    translate: var(--name-across) var(--name-drop);
+    scale: var(--name-scale);
+  }
+}
+
+@keyframes bar-nav {
+  to { translate: var(--nav-across) var(--nav-drop); }
+}
+
+// On phones the links share the bottom of the header with the name, so everything has to shrink and
+// move aside before the name drops in beside them
+
+@keyframes bar-photo-phone {
+  80% { scale: var(--photo-scale); }
+  to {
+    translate: 0 var(--distance);
+    scale: var(--photo-scale);
+  }
+}
+
+@keyframes bar-name-phone {
+  65% {
+    translate: var(--name-across) 0;
+    scale: var(--name-scale);
+  }
+  to {
+    translate: var(--name-across) var(--name-drop);
+    scale: var(--name-scale);
+  }
+}
+
+@keyframes bar-nav-phone {
+  75% { translate: var(--nav-across) 0; }
+  to { translate: var(--nav-across) var(--nav-drop); }
+}
+
+@keyframes bar-description {
+  25%, to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes bar-fade {
+  0%, 80% { opacity: 0; }
+}
+
+@keyframes bar-rule {
+  0%, 75% { transform: scaleX(0); }
+}

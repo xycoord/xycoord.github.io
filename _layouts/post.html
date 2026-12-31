@@ -3,10 +3,19 @@ layout: default
 ---
 
 <article class="post">
-  <h1 class="post-title">{{ page.title }}</h1>
+  <h1 class="post-title">{% include words.html text=page.title %}</h1>
 
   <div class="entry">
-    {{ content }}
+    {% comment %} Marks footnote numbers that directly follow another, so they get a comma between them {% endcomment %}
+    {% assign body = content | replace: '</sup><sup id="fnref', '</sup><sup class="next-footnote" id="fnref' %}
+    {% comment %} Fills in equations typeset ahead of time by _typeset/typeset.mjs {% endcomment %}
+    {% assign key = page.url | remove: '/' %}
+    {% assign maths = site.data.equations[key] %}
+    {% if maths %}
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>{{ maths.glyphs }}</defs></svg>
+    {% for number in maths.order %}{% assign equation = maths.equations[number] %}{% assign body = body | replace_first: equation.source, equation.html %}{% endfor %}
+    {% endif %}
+    {{ body }}
   </div>
 
   <div class="date">

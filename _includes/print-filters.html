@@ -1,0 +1,49 @@
+<!-- Ink-on-paper text effects, applied in style.scss. The text stays real, selectable text. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <!-- Body text: slightly rough edges and the odd speck -->
+  <filter id="ink-text" x="-2%" y="-10%" width="104%" height="120%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="2" result="rough"/>
+    <feDisplacementMap in="SourceGraphic" in2="rough" scale=".75" xChannelSelector="R" yChannelSelector="G"/>
+    <feGaussianBlur stdDeviation=".24"/>
+    <feComponentTransfer result="ink"><feFuncA type="linear" slope="1.9" intercept="-.2"/></feComponentTransfer>
+    <feTurbulence type="fractalNoise" baseFrequency=".95" numOctaves="2" seed="8"/>
+    <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -5 0 0 0 5.2" result="specks"/>
+    <feComposite in="ink" in2="specks" operator="in"/>
+  </filter>
+  <!-- Home page body text on wider screens: a touch rougher -->
+  <filter id="ink-text-rough" x="-2%" y="-10%" width="104%" height="120%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="2" seed="1" result="rough"/>
+    <feDisplacementMap in="SourceGraphic" in2="rough" scale=".9" xChannelSelector="R" yChannelSelector="G"/>
+    <feGaussianBlur stdDeviation=".3"/>
+    <feComponentTransfer result="ink"><feFuncA type="linear" slope="2.1" intercept="-.2"/></feComponentTransfer>
+    <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="8"/>
+    <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -7 0 0 0 5.6" result="specks"/>
+    <feComposite in="ink" in2="specks" operator="in"/>
+  </filter>
+  <!-- Headings: rough edges, full-strength ink -->
+  <filter id="ink-heading" x="-2%" y="-10%" width="104%" height="120%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="2" result="rough"/>
+    <feDisplacementMap in="SourceGraphic" in2="rough" scale="1.15" xChannelSelector="R" yChannelSelector="G"/>
+    <feGaussianBlur stdDeviation=".38"/>
+    <feComponentTransfer result="ink"><feFuncA type="linear" slope="2.2" intercept="-.42"/></feComponentTransfer>
+    <feTurbulence type="fractalNoise" baseFrequency=".95" numOctaves="2" seed="8"/>
+    <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -6 0 0 0 5.05" result="specks"/>
+    <feComposite in="ink" in2="specks" operator="in"/>
+  </filter>
+  <!-- Poster text (the name on the home page and article titles): the ink also thins out in patches, through a fine grain -->
+  <filter id="ink-poster" x="-2%" y="-10%" width="104%" height="120%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="2" result="rough"/>
+    <feDisplacementMap in="SourceGraphic" in2="rough" scale="1.1" xChannelSelector="R" yChannelSelector="G"/>
+    <feGaussianBlur stdDeviation=".35"/>
+    <feComponentTransfer result="ink"><feFuncA type="linear" slope="2.4" intercept="-.6"/></feComponentTransfer>
+    <feTurbulence type="fractalNoise" baseFrequency=".012" numOctaves="3" seed="3" result="patches"/>
+    <feColorMatrix in="patches" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .42 0 0 0 .75" result="fade"/>
+    <feColorMatrix in="patches" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 1 0 0 0" result="thin"/>
+    <feTurbulence type="fractalNoise" baseFrequency=".95" numOctaves="2" seed="8"/>
+    <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0" result="fine"/>
+    <feComposite in="fine" in2="thin" operator="arithmetic" k1="0" k2=".5" k3=".14" k4="0"/>
+    <feComponentTransfer result="grain"><feFuncA type="linear" slope="9" intercept="-1.498"/></feComponentTransfer>
+    <feComposite in="ink" in2="fade" operator="in"/>
+    <feComposite in2="grain" operator="in"/>
+  </filter>
+</svg>

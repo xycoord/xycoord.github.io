@@ -12,7 +12,7 @@ layout: default
   {% for post in site.posts %}
     <article class="post">
 
-      <h2><a href="{{ site.baseurl }}{{ post.url }}">{{ post.title }}</a></h2>
+      <h2><a href="{{ site.baseurl }}{{ post.url }}">{% include words.html text=post.title %}</a></h2>
 
       <div class="entry">
         {{ post.excerpt }}

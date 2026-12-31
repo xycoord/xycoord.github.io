@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": { "equations": "node typeset.mjs" },
+  "dependencies": { "mathjax": "4.1.3" }
+}
