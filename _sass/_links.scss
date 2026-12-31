@@ -1,0 +1,95 @@
+//
+// LINK HOVERS
+// Everything moves like a second pass of orange ink. Arrives quickly, leaves a little slower.
+//
+
+$ink-on: 0.22s cubic-bezier(0.25, 0.6, 0.3, 1);
+$swipe: 0.3s cubic-bezier(0.35, 0.2, 0.3, 1);
+$ink-off: 0.32s cubic-bezier(0.3, 0, 0.3, 1);
+
+// Runs on hover for a mouse, and on focus or press for keyboards and touch
+@mixin inked {
+  @media (hover: hover) {
+    &:hover { @content; }
+  }
+  &:focus-visible, &:active { @content; }
+}
+
+// Links in text: highlighted from left to right, following the words over line breaks.
+// On leaving, the orange clears in the same direction
+a:not(.footnote, :has(img)) {
+  margin-inline: -0.08em;
+  padding-inline: 0.08em;
+  background: linear-gradient($accent, $accent) 100% 0 / 0 100% no-repeat;
+  transition: background-size $ink-off, color $ink-off;
+
+  code {
+    transition: background-color $ink-off, color $ink-off;
+  }
+
+  @include inked {
+    color: $overprint;
+    background-size: 100% 100%;
+    background-position: 0 0;
+    transition: background-size $swipe, color $swipe;
+
+    code {
+      color: inherit;
+      background-color: transparent;
+    }
+  }
+}
+
+// Titles: the orange plate slips out of register, and snaps back when pressed
+:is(h1, h2, h3) a:not(.footnote, :has(img)) {
+  margin-inline: 0;
+  padding-inline: 0;
+  background: none;
+  text-decoration: none;
+  text-shadow: 0 0 0 rgba($accent, 0);
+  transition: text-shadow $ink-off;
+
+  @include inked {
+    color: $darkGray;
+    text-shadow: 0.02em 0.045em 0 $accent;  // mostly downwards, to keep the gaps between letters clear
+    transition: text-shadow 0.22s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+
+  &:active {
+    text-shadow: 0 0 0 $accent;
+    transition-duration: 0.06s;
+  }
+}
+
+// Navigation: a line rolled on from the left, and off to the right
+nav a:not(.footnote, :has(img)) {
+  margin-inline: 0;
+  padding: 0 0 0.15em;
+  text-decoration: none;
+  background-size: 0 2px;
+  background-position: 100% 100%;
+  transition: background-size $ink-off;
+
+  @include inked {
+    color: $darkGray;
+    background-size: 100% 2px;
+    background-position: 0 100%;
+    transition: background-size 0.24s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+}
+
+// Footnote numbers are too small for anything but a change of colour
+a.footnote {
+  transition: color $ink-off;
+
+  @include inked {
+    color: $accentText;
+    transition: color $ink-on;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  a, a code {
+    transition: none !important;
+  }
+}
