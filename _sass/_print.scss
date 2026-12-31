@@ -66,6 +66,16 @@ nav {
 .home-masthead {
   // 1rem on wide screens, shrinking so the name and photo keep fitting side by side
   --u: min(1rem, 100vw / 79);
+  // Also used by _masthead-scroll.scss
+  --height: calc(36 * var(--u));
+  --photo: calc(36 * var(--u));
+  --photo-right: calc((100vw - min(100vw, 68rem)) / -2 - clamp(0.5rem, 2vw, 1rem));
+  --name-size: calc(8.9 * var(--u));
+  --name-bottom: 5.8rem;
+
+  @media (min-width: 1400px) {
+    --photo-right: -7rem;
+  }
 
   .container {
     max-width: 68rem;
@@ -74,7 +84,7 @@ nav {
   .masthead {
     display: block;
     position: relative;
-    height: calc(36 * var(--u));
+    height: var(--height);
     padding: 0;
   }
 
@@ -83,14 +93,10 @@ nav {
     position: absolute;
     top: 0;
     // Flush with the right edge of the window
-    right: calc((100vw - min(100vw, 68rem)) / -2 - 1rem);
-    width: calc(36 * var(--u));
-    height: calc(36 * var(--u));
+    right: var(--photo-right);
+    width: var(--photo);
+    height: var(--photo);
     mix-blend-mode: multiply;
-
-    @media (min-width: 1400px) {
-      right: -7rem;
-    }
   }
 
   nav {
@@ -109,7 +115,7 @@ nav {
   .site-name {
     width: min-content;
     margin-left: -0.05em;
-    font-size: calc(8.9 * var(--u));
+    font-size: var(--name-size);
     font-weight: 900;
     line-height: 0.82;
     letter-spacing: -0.05em;
@@ -126,15 +132,12 @@ nav {
   // Phones and tablets: the name moves below the photo
   @media (max-width: 900px) {
     --photo: min(22rem, 100vw);
+    --height: calc(var(--photo) + 15rem);
+    --name-size: min(4.9rem, 22vw);
+    --name-bottom: 6.05rem;
 
     .masthead {
-      height: calc(var(--photo) + 15rem);
       text-align: left;
-    }
-
-    .site-avatar {
-      width: var(--photo);
-      height: var(--photo);
     }
 
     .site-info {

@@ -1,0 +1,13 @@
+<!-- Drives the header in _sass/_masthead-scroll.scss for browsers without CSS scroll animations -->
+<script>
+  if (!CSS.supports('animation-timeline: scroll()')) {
+    const masthead = document.querySelector('.home-masthead');
+    const update = () => {
+      const distance = -parseFloat(getComputedStyle(masthead).top);
+      masthead.style.setProperty('--progress', distance ? Math.min(Math.max(scrollY / distance, 0), 1) : 0);
+    };
+    addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update);
+    update();
+  }
+</script>
