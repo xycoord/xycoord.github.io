@@ -43,7 +43,7 @@
 
       // The typeset equations all go into the page together
       new MutationObserver((changes, observer) => {
-        if (!document.querySelector('mjx-container')) return;
+        if (!document.querySelector('.untypeset-equation mjx-container')) return;
         observer.disconnect();
         showEquations();
       }).observe(document.getElementById('main'), { childList: true, subtree: true });

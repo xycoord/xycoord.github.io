@@ -3,7 +3,7 @@
 // running on localhost:4000, then commit the changes in _data/equations.
 // Until then, new equations still work: the browser typesets them, a moment after the page appears.
 
-import { mkdir, readdir, writeFile } from 'node:fs/promises';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import MathJax from 'mathjax';
 
 const site = process.env.SITE ?? 'http://localhost:4000';
@@ -44,20 +44,27 @@ for (const post of posts) {
   const page = await get(post);
   const article = page.slice(page.indexOf('<div class="entry">'), page.indexOf('<div class="date">'))
     // Back to the source of equations that are already typeset
-    .replace(/<span class="equation" data-source="([^"]*)">[^]*?<\/mjx-container><\/span>/g, (_, source) => source.replace(/&quot;/g, '"').replace(/&#36;/g, '$').replace(/&#92;/g, '\\'))
-    .replace(/<(pre|code|script|style)\b[^]*?<\/\1>/g, '');
-  const sources = [...article.matchAll(new RegExp(delimited, 'g'))].map(match => match[0]);
+    .replace(/<span class="equation" data-source="([^"]*)">[^]*?<\/mjx-container><\/span>/g, (_, source) => source.replace(/&quot;/g, '"').replace(/&#36;/g, '$').replace(/&#92;/g, '\\'));
+  const code = /<(pre|code|script|style)\b[^]*?<\/\1>/g;
+  const samples = (article.match(code) ?? []).join('\n');
+  // The first copy of an equation's source gets filled in. If a code sample has one too, that could be
+  // the wrong copy, so the browser typesets those instead
+  const sources = [...article.replace(code, '').matchAll(new RegExp(delimited, 'g'))]
+    .map(match => match[0]).filter(source => !samples.includes(source));
   const unique = [...new Set(sources)];
   const equations = [];
   const glyphs = new Map(); // letter shapes, drawn once per page and reused
   for (const source of unique) equations.push({ source, html: await typeset(source, glyphs) });
   const name = post.replaceAll('/', '');
+  const file = new URL(`_data/equations/${name}.json`, root);
   if (sources.length) {
-    await writeFile(new URL(`_data/equations/${name}.json`, root), JSON.stringify({
+    await writeFile(file, JSON.stringify({
       order: sources.map(source => unique.indexOf(source)),
       glyphs: [...glyphs].map(([outline, id]) => `<path id="${id}" d="${outline}"/>`).join(''),
       equations
     }, null, 1) + '\n');
+  } else {
+    await rm(file, { force: true });
   }
   console.log(`${name}: ${sources.length} equations`);
 }
